@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Projects - Me-API Playground</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Projects</h1>
+            <nav>
+                <a href="/">Home</a>
+                <a href="/profile">Profile</a>
+                <a href="/projects" class="active">Projects</a>
+            </nav>
+        </header>
+        
+        <main>
+            <div class="search-section">
+                <input type="text" id="searchInput" placeholder="Search projects..." onkeyup="searchProjects()">
+                <input type="text" id="skillFilter" placeholder="Filter by skill (e.g., javascript)" onkeyup="filterBySkill()">
+            </div>
+            
+            <div id="loading">Loading projects...</div>
+            <div id="projects" style="display: none;"></div>
+        </main>
+    </div>
+    
+    <script>
+        let allProjects = [];
+        
+        async function loadProjects() {
+            try {
+                const response = await fetch('/api/projects');
+                if (!response.ok) {
+                    throw new Error('Failed to load projects');
+                }
+                allProjects = await response.json();
+                displayProjects(allProjects);
+            } catch (error) {
+                document.getElementById('loading').innerHTML = `
+                    <div class="error">
+                        <h3>Error loading projects</h3>
+                        <p>${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+        
+        function displayProjects(projects) {
+            const projectsDiv = document.getElementById('projects');
+            
+            if (projects.length === 0) {
+                projectsDiv.innerHTML = '<p>No projects found.</p>';
+            } else {
+                projectsDiv.innerHTML = projects.map(project => `
+                    <div class="project-card">
+                        <h3>${project.title}</h3>
+                        <p>${project.description}</p>
+                        
+                        <div class="project-skills">
+                            ${project.skills.map(skill => `<span class="skill">${skill}</span>`).join('')}
+                        </div>
+                        
+                        ${project.links && project.links.length > 0 ? `
+                            <div class="project-links">
+                                ${project.links.map(link => `<a href="${link}" target="_blank">${link}</a>`).join('')}
+                            </div>
+                        ` : ''}
+                    </div>
+                `).join('');
+            }
+            
+            document.getElementById('loading').style.display = 'none';
+            projectsDiv.style.display = 'block';
+        }
+        
+        function filterBySkill() {
+            const skill = document.getElementById('skillFilter').value.toLowerCase().trim();
+            if (!skill) {
+                displayProjects(allProjects);
+                return;
+            }
+            
+            const filtered = allProjects.filter(project => 
+                project.skills.some(s => s.toLowerCase().includes(skill))
+            );
+            displayProjects(filtered);
+        }
+        
+        function searchProjects() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase().trim();
+            if (!searchTerm) {
+                displayProjects(allProjects);
+                return;
+            }
+            
+            const filtered = allProjects.filter(project => 
+                project.title.toLowerCase().includes(searchTerm) ||
+                project.description.toLowerCase().includes(searchTerm)
+            );
+            displayProjects(filtered);
+        }
+        
+        loadProjects();
+    </script>
+</body>
+</html>

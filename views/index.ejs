@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Me-API Playground</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Me-API Playground</h1>
+            <p>Personal Profile API Dashboard</p>
+        </header>
+        
+        <nav>
+            <a href="/">Home</a>
+            <a href="/profile">View Profile</a>
+            <a href="/projects">Browse Projects</a>
+        </nav>
+        
+        <main>
+            <div class="dashboard">
+                <div class="card">
+                    <h2>API Endpoints</h2>
+                    <div class="endpoints">
+                        <div class="endpoint">
+                            <code>GET /api/profile</code>
+                            <span>Get full profile</span>
+                        </div>
+                        <div class="endpoint">
+                            <code>GET /api/projects?skill=nodejs</code>
+                            <span>Filter projects by skill</span>
+                        </div>
+                        <div class="endpoint">
+                            <code>GET /api/skills/top</code>
+                            <span>Get top skills</span>
+                        </div>
+                        <div class="endpoint">
+                            <code>GET /api/search?q=javascript</code>
+                            <span>Search across profile</span>
+                        </div>
+                        <div class="endpoint">
+                            <code>GET /health</code>
+                            <span>Health check</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h2>Quick Actions</h2>
+                    <div class="actions">
+                        <a href="/profile" class="btn">View My Profile</a>
+                        <a href="/projects" class="btn">Browse Projects</a>
+                        <button onclick="testHealth()" class="btn secondary">Test API Health</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <script>
+        async function testHealth() {
+            try {
+                const response = await fetch('/health');
+                const data = await response.json();
+                alert(`API Status: ${data.status}\nDatabase: ${data.database}`);
+            } catch (error) {
+                alert('API is not responding');
+            }
+        }
+    </script>
+</body>
+</html>

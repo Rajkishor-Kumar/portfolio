@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - Me-API Playground</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>My Profile</h1>
+            <nav>
+                <a href="/">Home</a>
+                <a href="/profile" class="active">Profile</a>
+                <a href="/projects">Projects</a>
+            </nav>
+        </header>
+        
+        <main>
+            <div id="loading">Loading profile...</div>
+            <div id="profile" style="display: none;">
+                <!-- Profile will be loaded here by JavaScript -->
+            </div>
+        </main>
+    </div>
+    
+    <script>
+        async function loadProfile() {
+            try {
+                const response = await fetch('/api/profile');
+                if (!response.ok) {
+                    throw new Error('Profile not found');
+                }
+                const profile = await response.json();
+                displayProfile(profile);
+            } catch (error) {
+                document.getElementById('loading').innerHTML = `
+                    <div class="error">
+                        <h3>Error loading profile</h3>
+                        <p>${error.message}</p>
+                        <p>Make sure you've seeded the database with: <code>npm run seed</code></p>
+                    </div>
+                `;
+            }
+        }
+        
+        function displayProfile(profile) {
+            const profileDiv = document.getElementById('profile');
+            
+            profileDiv.innerHTML = `
+                <div class="profile-header">
+                    <h2>${profile.name}</h2>
+                    <p>${profile.email}</p>
+                </div>
+                
+                <div class="section">
+                    <h3>Links</h3>
+                    <div class="links">
+                        ${profile.links.github ? `<a href="${profile.links.github}" target="_blank">GitHub</a>` : ''}
+                        ${profile.links.linkedin ? `<a href="${profile.links.linkedin}" target="_blank">LinkedIn</a>` : ''}
+                        ${profile.links.portfolio ? `<a href="${profile.links.portfolio}" target="_blank">Portfolio</a>` : ''}
+                    </div>
+                </div>
+                
+                <div class="section">
+                    <h3>Skills</h3>
+                    <div class="skills">
+                        ${profile.skills.map(skill => `<span class="skill">${skill}</span>`).join('')}
+                    </div>
+                </div>
+                
+                <div class="section">
+                    <h3>Education</h3>
+                    ${profile.education.map(edu => `
+                        <div class="education">
+                            <h4>${edu.institution}</h4>
+                            <p>${edu.degree} • ${edu.year}</p>
+                        </div>
+                    `).join('')}
+                </div>
+                
+                <div class="section">
+                    <h3>Work Experience</h3>
+                    ${profile.work.map(job => `
+                        <div class="job">
+                            <h4>${job.role} at ${job.company}</h4>
+                            <p class="duration">${job.duration}</p>
+                            <p>${job.description}</p>
+                        </div>
+                    `).join('')}
+                </div>
+                
+                <div class="section">
+                    <h3>Projects (${profile.projects.length})</h3>
+                    <a href="/projects">View all projects →</a>
+                </div>
+            `;
+            
+            document.getElementById('loading').style.display = 'none';
+            profileDiv.style.display = 'block';
+        }
+        
+        loadProfile();
+    </script>
+</body>
+</html>
